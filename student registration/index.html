@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Registration</title>
+<style>
+body{font-family:Arial;background:#e8f0fe;margin:0;text-align:center}
+.header{background:#0b57d0;color:white;padding:20px}
+.box{background:white;max-width:450px;margin:20px auto;padding:20px;border-radius:10px;box-shadow:0 0 10px #ccc}
+input,select{width:90%;padding:10px;margin:8px;border:1px solid #ccc;border-radius:5px}
+button{background:#0b57d0;color:white;border:none;padding:12px;width:95%;border-radius:5px;cursor:pointer;font-weight:bold}
+button.green{background:green}
+table{width:100%;border-collapse:collapse;margin-top:10px} th,td{border:1px solid #ddd;padding:8px} th{background:#0b57d0;color:white}
+</style>
+</head>
+<body>
+<div class="header"><h2>STUDENT REGISTRATION</h2><p>College Admission Form</p></div>
+
+<div class="box">
+<h3>Register New Student</h3>
+<input type="text" id="sName" placeholder="Full Name">
+<input type="text" id="sRoll" placeholder="Roll No">
+<input type="text" id="sMobile" placeholder="Mobile Number">
+<input type="email" id="sEmail" placeholder="Email ID">
+<select id="sCourse">
+<option value="BCA">BCA</option>
+<option value="BSc">BSc</option>
+<option value="B.Com">B.Com</option>
+<option value="BA">BA</option>
+<option value="MCA">MCA</option>
+</select>
+<input type="password" id="sPass" placeholder="Create Password">
+<br><input type="checkbox" onclick="showPass()"> Show Password
+<br><br>
+<button class="green" onclick="register()">REGISTER</button>
+<p id="msg" style="color:green;font-weight:bold;"></p>
+</div>
+
+<div class="box" style="max-width:700px;">
+<h3>Registered Students List</h3>
+<table><tr><th>Roll</th><th>Name</th><th>Mobile</th><th>Course</th><th>Action</th></tr>
+<tbody id="list"></tbody></table>
+<br><button onclick="clearAll()">Clear All</button>
+</div>
+
+<script>
+let students = JSON.parse(localStorage.getItem("reg_students") || "[]");
+
+function showPass(){
+  let p = document.getElementById("sPass");
+  if(p.type=="password"){ p.type="text"; } else { p.type="password"; }
+}
+
+function register(){
+  let name=document.getElementById("sName").value;
+  let roll=document.getElementById("sRoll").value;
+  let mobile=document.getElementById("sMobile").value;
+  let email=document.getElementById("sEmail").value;
+  let course=document.getElementById("sCourse").value;
+  let pass=document.getElementById("sPass").value;
+  if(name==""||roll==""||mobile==""||pass==""){ alert("Name, Roll, Mobile, Password dia!"); return; }
+  students.push({name:name, roll:roll, mobile:mobile, email:email, course:course});
+  localStorage.setItem("reg_students", JSON.stringify(students));
+  document.getElementById("msg").innerText = "Registration Successful! " + name;
+  document.getElementById("sName").value=""; document.getElementById("sRoll").value=""; document.getElementById("sMobile").value=""; document.getElementById("sEmail").value=""; document.getElementById("sPass").value="";
+  showList();
+}
+
+function deleteStudent(i){
+  if(confirm("Delete kariba?")){ students.splice(i,1); localStorage.setItem("reg_students", JSON.stringify(students)); showList(); }
+}
+function clearAll(){
+  if(confirm("Sabu delete kariba?")){ students=[]; localStorage.setItem("reg_students", JSON.stringify(students)); showList(); }
+}
+function showList(){
+  let html="";
+  students.forEach((s,i)=>{
+    html+="<tr><td>"+s.roll+"</td><td>"+s.name+"</td><td>"+s.mobile+"</td><td>"+s.course+"</td><td><button onclick='deleteStudent("+i+")'>Delete</button></td></tr>";
+  });
+  document.getElementById("list").innerHTML = html || "<tr><td colspan='5'>No Student Registered Yet</td></tr>";
+}
+showList();
+</script>
+<script src="script.js"></script>
+</body>
+</html>

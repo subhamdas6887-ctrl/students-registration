@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>My Bank - Login</title>
+<style>
+body{font-family:Arial;background:#e8f0fe;margin:0;text-align:center}
+.header{background:#1a73e8;color:white;padding:20px}
+.box{background:white;max-width:400px;margin:20px auto;padding:20px;border-radius:10px;box-shadow:0 0 10px #ccc}
+input,select{width:90%;padding:10px;margin:8px;border:1px solid #ccc;border-radius:5px}
+button{background:#1a73e8;color:white;border:none;padding:12px;width:95%;border-radius:5px;cursor:pointer;font-weight:bold}
+button.green{background:green} button.grey{background:grey}
+.link{color:#1a73e8;cursor:pointer;font-size:14px}
+.balance{font-size:28px;color:green;font-weight:bold}
+table{width:100%;border-collapse:collapse} th,td{border:1px solid #ddd;padding:8px} th{background:#1a73e8;color:white}
+.credit{color:green} .debit{color:red}
+</style>
+</head>
+<body>
+<div class="header"><h2>MY BANK</h2><p id="welcomeText">Welcome - Please Login</p></div>
+<div class="box" id="loginBox">
+<h3 id="formTitle">Login</h3>
+<div id="signupFields" style="display:none;"><input type="text" id="regName" placeholder="Full Name"><input type="text" id="regMobile" placeholder="Mobile Number"></div>
+<input type="text" id="username" placeholder="Username"><input type="password" id="password" placeholder="Password">
+<br>
+<input type="checkbox" onclick="showPass()"> Show Password
+<button id="mainBtn" onclick="login()">LOGIN</button>
+<button class="green" id="createBtn" onclick="createAccount()" style="display:none;">CREATE ACCOUNT</button>
+<p class="link" id="toggleLink" onclick="showSignup()">New User? Create Account</p>
+<p class="link" id="backLink" onclick="showLogin()" style="display:none;">Already have Account? Login</p>
+</div>
+<div id="bankBox" style="display:none;">
+<div class="box"><h3>Hello, <span id="userNameShow"></span></h3><p>Account No: <b id="accNo"></b></p><h3>Available Balance</h3><p class="balance" id="balance">Rs. 5000</p><button class="grey" onclick="logout()">Logout</button></div>
+<div class="box"><h3>Add New Transaction</h3><select id="type"><option value="Credit">Deposit / Credit (+)</option><option value="Debit">Withdraw / Debit (-)</option></select><input type="text" id="desc" placeholder="Description"><input type="number" id="amount" placeholder="Amount"><button onclick="addTransaction()">Add To Statement</button></div>
+<div class="box" style="max-width:800px;"><h3>Bank Statement</h3><table><tr><th>Date</th><th>Description</th><th>Credit</th><th>Debit</th><th>Balance</th></tr><tbody id="statement"><tr><td>08-12-2026</td><td>Opening Balance</td><td class="credit">5000</td><td>-</td><td>5000</td></tr></tbody></table></div>
+</div>
+<script>
+let balance = 5000;
+function showSignup(){document.getElementById("formTitle").innerText="Create New Account";document.getElementById("signupFields").style.display="block";document.getElementById("mainBtn").style.display="none";document.getElementById("createBtn").style.display="block";document.getElementById("toggleLink").style.display="none";document.getElementById("backLink").style.display="block";}
+function showLogin(){document.getElementById("formTitle").innerText="Login";document.getElementById("signupFields").style.display="none";document.getElementById("mainBtn").style.display="block";document.getElementById("createBtn").style.display="none";document.getElementById("toggleLink").style.display="block";document.getElementById("backLink").style.display="none";}
+function createAccount(){let name=document.getElementById("regName").value;let user=document.getElementById("username").value;let pass=document.getElementById("password").value;if(name==""||user==""||pass==""){alert("Please fill all fields!");return;}localStorage.setItem("bank_user_"+user,pass);localStorage.setItem("bank_name_"+user,name);alert("Account Created! Now Login");showLogin();}
+function login(){let user=document.getElementById("username").value;let pass=document.getElementById("password").value;let savedPass=localStorage.getItem("bank_user_"+user);if(user=="demo"&&pass=="1234"){openBank("Demo User");return;}if(savedPass&&savedPass==pass){let name=localStorage.getItem("bank_name_"+user);openBank(name);}else{alert("Wrong Username / Password! \nFirst Create Account \nDemo: demo / 1234");}}
+function openBank(name){document.getElementById("loginBox").style.display="none";document.getElementById("bankBox").style.display="block";document.getElementById("welcomeText").innerText="Welcome, "+name;document.getElementById("userNameShow").innerText=name;document.getElementById("accNo").innerText="MB"+Math.floor(100000+Math.random()*900000);}
+function logout(){document.getElementById("loginBox").style.display="block";document.getElementById("bankBox").style.display="none";document.getElementById("welcomeText").innerText="Welcome - Please Login";}
+function addTransaction(){let type=document.getElementById("type").value;let desc=document.getElementById("desc").value;let amount=parseInt(document.getElementById("amount").value);if(desc==""||!amount){alert("Enter Description and Amount!");return;}let date=new Date().toLocaleDateString();let credit="-",debit="-";if(type=="Credit"){balance=balance+amount;credit=amount;}else{if(amount>balance){alert("Low Balance!");return;}balance=balance-amount;debit=amount;}document.getElementById("balance").innerText="Rs. "+balance;let row="<tr><td>"+date+"</td><td>"+desc+"</td><td class='credit'>"+credit+"</td><td class='debit'>"+debit+"</td><td>"+balance+"</td></tr>";document.getElementById("statement").innerHTML+=row;document.getElementById("desc").value="";document.getElementById("amount").value="";}
+</script>
+<script src="script.js"></script>
+</body>
+</html>
